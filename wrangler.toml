@@ -1,0 +1,11 @@
+name = "schedule-solver"
+compatibility_date = "2026-08-24"
+
+[assets]
+directory = "./dist"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Cross-Origin-Opener-Policy = "same-origin"
+    Cross-Origin-Embedder-Policy = "require-corp"

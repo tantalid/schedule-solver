@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<fet version="7.9.2">
+  <Mode>Official</Mode>
+  <Institution_Name>Default institution</Institution_Name>
+  <Comments>Default comments</Comments>
+  <Days_List>
+    <Number_of_Days>5</Number_of_Days>
+    <Day>
+      <Name>Monday</Name>
+      <Long_Name>long day name</Long_Name>
+    </Day>
+    <Day>
+      <Name>Tuesday</Name>
+      <Long_Name></Long_Name>
+    </Day>
+    <Day>
+      <Name>Wednesday</Name>
+      <Long_Name></Long_Name>
+    </Day>
+    <Day>
+      <Name>Thursday</Name>
+      <Long_Name></Long_Name>
+    </Day>
+    <Day>
+      <Name>Friday</Name>
+      <Long_Name></Long_Name>
+    </Day>
+  </Days_List>
+  <Hours_List>
+    <Number_of_Hours>12</Number_of_Hours>
+    <Hour>
+      <Name>08:00</Name>
+      <Long_Name>long hour name</Long_Name>
+    </Hour>
+    <Hour>
+      <Name>09:00</Name>
+      <Long_Name></Long_Name>
+    </Hour>
+    <Hour>
+      <Name>10:00</Name>
+      <Long_Name></Long_Name>
+    </Hour>
+    <Hour>
+      <Name>11:00</Name>
+      <Long_Name></Long_Name>
+    </Hour>
+    <Hour>
+      <Name>12:00</Name>
+      <Long_Name></Long_Name>
+    </Hour>
+    <Hour>
+      <Name>13:00</Name>
+      <Long_Name></Long_Name>
+    </Hour>
+    <Hour>
+      <Name>14:00</Name>
+      <Long_Name></Long_Name>
+    </Hour>
+    <Hour>
+      <Name>15:00</Name>
+      <Long_Name></Long_Name>
+    </Hour>
+    <Hour>
+      <Name>16:00</Name>
+      <Long_Name></Long_Name>
+    </Hour>
+    <Hour>
+      <Name>17:00</Name>
+      <Long_Name></Long_Name>
+    </Hour>
+    <Hour>
+      <Name>18:00</Name>
+      <Long_Name></Long_Name>
+    </Hour>
+    <Hour>
+      <Name>19:00</Name>
+      <Long_Name></Long_Name>
+    </Hour>
+  </Hours_List>
+  <Subjects_List>
+    <Subject>
+      <Name>s1</Name>
+      <Long_Name>long subject name</Long_Name>
+      <Code>subject code</Code>
+      <Comments></Comments>
+    </Subject>
+  </Subjects_List>
+  <Activity_Tags_List>
+    <Activity_Tag>
+      <Name>at1</Name>
+      <Long_Name>activity tag long name</Long_Name>
+      <Code>activity tag code</Code>
+      <Printable>true</Printable>
+      <Comments></Comments>
+    </Activity_Tag>
+    <Activity_Tag>
+      <Name>at2</Name>
+      <Long_Name></Long_Name>
+      <Code></Code>
+      <Printable>true</Printable>
+      <Comments></Comments>
+    </Activity_Tag>
+    <Activity_Tag>
+      <Name>at3</Name>
+      <Long_Name></Long_Name>
+      <Code></Code>
+      <Printable>true</Printable>
+      <Comments></Comments>
+    </Activity_Tag>
+  </Activity_Tags_List>
+  <Teachers_List>
+    <Teacher>
+      <Name>t1</Name>
+      <Long_Name>teacher long name</Long_Name>
+      <Code>teacher code</Code>
+      <Target_Number_of_Hours>0</Target_Number_of_Hours>
+      <Qualified_Subjects>
+        <Qualified_Subject>s1</Qualified_Subject>
+      </Qualified_Subjects>
+      <Comments></Comments>
+    </Teacher>
+  </Teachers_List>
+  <Students_List>
+    <Year>
+      <Name>y1</Name>
+      <Long_Name>year long name</Long_Name>
+      <Code>year code</Code>
+      <Number_of_Students>0</Number_of_Students>
+      <Comments></Comments>
+      <!-- The information regarding categories, divisions of each category, and separator is only used in the divide year automatically by categories dialog. -->
+      <Number_of_Categories>0</Number_of_Categories>
+      <First_Category_Is_Permanent>false</First_Category_Is_Permanent>
+      <Separator> </Separator>
+      <Group>
+        <Name>y1 a</Name>
+        <Long_Name>group long name</Long_Name>
+        <Code>group code</Code>
+        <Number_of_Students>0</Number_of_Students>
+        <Comments></Comments>
+        <Subgroup>
+          <Name>y1 a en</Name>
+          <Long_Name>subgroup long name</Long_Name>
+          <Code>subgroup code</Code>
+          <Number_of_Students>0</Number_of_Students>
+          <Comments></Comments>
+        </Subgroup>
+        <Subgroup>
+          <Name>y1 a fr</Name>
+          <Long_Name></Long_Name>
+          <Code></Code>
+          <Number_of_Students>0</Number_of_Students>
+          <Comments></Comments>
+        </Subgroup>
+      </Group>
+      <Group>
+        <Name>y1 b</Name>
+        <Long_Name></Long_Name>
+        <Code></Code>
+        <Number_of_Students>0</Number_of_Students>
+        <Comments></Comments>
+        <Subgroup>
+          <Name>y1 b en</Name>
+          <Long_Name></Long_Name>
+          <Code></Code>
+          <Number_of_Students>0</Number_of_Students>
+          <Comments></Comments>
+        </Subgroup>
+        <Subgroup>
+          <Name>y1 b fr</Name>
+          <Long_Name></Long_Name>
+          <Code></Code>
+          <Number_of_Students>0</Number_of_Students>
+          <Comments></Comments>
+        </Subgroup>
+      </Group>
+      <Group>
+        <Name>y1 c</Name>
+        <Long_Name></Long_Name>
+        <Code></Code>
+        <Number_of_Students>0</Number_of_Students>
+        <Comments></Comments>
+        <Subgroup>
+          <Name>y1 c en</Name>
+          <Long_Name></Long_Name>
+          <Code></Code>
+          <Number_of_Students>0</Number_of_Students>
+          <Comments></Comments>
+        </Subgroup>
+        <Subgroup>
+          <Name>y1 c fr</Name>
+          <Long_Name></Long_Name>
+          <Code></Code>
+          <Number_of_Students>0</Number_of_Students>
+          <Comments></Comments>
+        </Subgroup>
+      </Group>
+      <Group>
+        <Name>y1 en</Name>
+        <Long_Name></Long_Name>
+        <Code></Code>
+        <Number_of_Students>0</Number_of_Students>
+        <Comments></Comments>
+        <Subgroup>
+          <Name>y1 a en</Name>
+          <Long_Name>subgroup long name</Long_Name>
+          <Code>subgroup code</Code>
+          <Number_of_Students>0</Number_of_Students>
+          <Comments></Comments>
+        </Subgroup>
+        <Subgroup>
+          <Name>y1 b en</Name>
+          <Long_Name></Long_Name>
+          <Code></Code>
+          <Number_of_Students>0</Number_of_Students>
+          <Comments></Comments>
+        </Subgroup>
+        <Subgroup>
+          <Name>y1 c en</Name>
+          <Long_Name></Long_Name>
+          <Code></Code>
+          <Number_of_Students>0</Number_of_Students>
+          <Comments></Comments>
+        </Subgroup>
+      </Group>
+      <Group>
+        <Name>y1 fr</Name>
+        <Long_Name></Long_Name>
+        <Code></Code>
+        <Number_of_Students>0</Number_of_Students>
+        <Comments></Comments>
+        <Subgroup>
+          <Name>y1 a fr</Name>
+          <Long_Name></Long_Name>
+          <Code></Code>
+          <Number_of_Students>0</Number_of_Students>
+          <Comments></Comments>
+        </Subgroup>
+        <Subgroup>
+          <Name>y1 b fr</Name>
+          <Long_Name></Long_Name>
+          <Code></Code>
+          <Number_of_Students>0</Number_of_Students>
+          <Comments></Comments>
+        </Subgroup>
+        <Subgroup>
+          <Name>y1 c fr</Name>
+          <Long_Name></Long_Name>
+          <Code></Code>
+          <Number_of_Students>0</Number_of_Students>
+          <Comments></Comments>

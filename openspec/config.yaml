@@ -1,0 +1,31 @@
+schema: spec-driven
+
+context: |
+  Project: Schedule Solver — browser/PWA timetable app (FET replacement, core MVP).
+  Language: en for all artifacts and code. UI i18n: uk (default) + en.
+  Stack: Vite 7, React 19, TypeScript, Zustand, Dexie, Zod, fast-xml-parser, exceljs, papaparse, or-tools-wasm CP-SAT.
+  Deployment: static hosting with COOP/COEP headers; coi-serviceworker fallback.
+  Solver runs entirely in the browser (Web Worker). No backend.
+  Domain model mirrors FET: years → groups → subgroups, activities, rooms, weighted constraints.
+  Soft FET weights (<100%) map to CP-SAT objective penalties; 100% = hard.
+  Prefer feasibility-first solves; optional soft optimization pass.
+  Specs are organized by capability under openspec/specs/.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+rules:
+  proposal:
+    - Include Non-goals section
+    - Reference affected openspec/specs domains
+  design:
+    - Call out CP-SAT encoding impact when constraints change
+    - Note IndexedDB / .stt.json schema migrations when data model changes
+  tasks:
+    - Prefer small vertical slices with tests
+operations:
+  apply:
+    guidance:
+      - Run npm test and npm run build before marking tasks done
+      - Do not commit unless the user asks
+  archive:
+    guidance:
+      - Merge delta specs into openspec/specs and summarize

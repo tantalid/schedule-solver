@@ -1,0 +1,31 @@
+# Dependencies
+node_modules
+spikes/*/node_modules
+
+# Build
+dist
+dist-ssr
+*.local
+
+# Spike temp
+spikes/fet-format/tmp
+
+# Logs / editor
+logs
+*.log
+npm-debug.log*
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea
+
+# Test / coverage
+coverage
+
+# TypeScript
+*.tsbuildinfo
+
+# Env
+.env
+.env.*
+!.env.example
