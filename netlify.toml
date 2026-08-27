@@ -1,6 +1,12 @@
+# Netlify: connect this GitHub repo → auto-build on push to production branch.
+# Result URL looks like https://random-name-123.netlify.app (rename in Site settings).
+
 [build]
   command = "npm run build"
   publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
 
 [[headers]]
   for = "/*"
