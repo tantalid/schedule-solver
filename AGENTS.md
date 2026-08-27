@@ -29,7 +29,7 @@ See `docs/fet-format.md` and `openspec/specs/constraints-core/spec.md`.
 
 ## Spikes
 
-Research notes in `docs/spikes/`. Do not ship `spikes/*/node_modules` or `spikes/fet-format/tmp`.
+Research notes in `docs/spikes/` (historical; runnable spike scripts removed).
 
 ## Commands
 

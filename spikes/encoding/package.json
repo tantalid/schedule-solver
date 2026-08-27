@@ -1,8 +1,0 @@
-{
-  "name": "encoding-spike",
-  "private": true,
-  "type": "module",
-  "dependencies": {
-    "or-tools-wasm": "0.9.1"
-  }
-}

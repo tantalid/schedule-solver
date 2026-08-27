@@ -16,13 +16,17 @@ The system SHALL parse the first worksheet of an `.xlsx` file via ExcelJS into r
 
 ### Requirement: Column mapping
 
-The system SHALL map user-selected columns to fields: subject, teacher, studentsSet, duration (optional), and SHALL create missing teachers/subjects/students sets by name.
+The system SHALL map user-selected columns to fields: subject, teacher, studentsSet, duration (optional), count/hoursPerWeek (optional), room (optional), and SHALL create missing teachers/subjects/students sets by name.
 
-#### Scenario: Minimal activities CSV
+#### Scenario: Count expands lessons
 
-- GIVEN rows with Subject, Teacher, Students
-- WHEN mapped and applied
-- THEN corresponding activities exist in the project
+- GIVEN a row with Subject Math, Count 5, Duration 1
+- WHEN imported
+- THEN five activities of duration 1 are created
+
+### Requirement: Workbook mode
+
+When an Excel file contains a sheet named `Activities`, the system SHALL import that workbook mode (Settings/Days/Hours/Teachers/Classes/Rooms/Subjects optional) as documented in `docs/excel-format.md`.
 
 ### Requirement: Preview before apply
 

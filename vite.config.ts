@@ -56,6 +56,13 @@ export default defineConfig({
       },
     }),
   ],
+  // Keep or-tools-wasm out of dep optimization so `new URL(..., import.meta.url)`
+  // for WASM/runtime assets resolves through Vite's asset pipeline (not .vite cache).
+  optimizeDeps: {
+    include: ['protobufjs'],
+    exclude: ['or-tools-wasm'],
+  },
+  assetsInclude: ['**/*.wasm'],
   worker: {
     format: 'es',
   },
@@ -66,6 +73,9 @@ export default defineConfig({
   },
   server: {
     headers: coopCoepHeaders,
+    fs: {
+      allow: [path.resolve(__dirname), path.resolve(__dirname, 'node_modules/or-tools-wasm')],
+    },
   },
   preview: {
     headers: coopCoepHeaders,

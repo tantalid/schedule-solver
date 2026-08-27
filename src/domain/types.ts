@@ -14,6 +14,9 @@ export interface Day extends NamedEntity {}
 
 export interface Hour extends NamedEntity {}
 
+export const PREFERRED_START_MODES = ['exactly', 'notBefore', 'notAfter'] as const;
+export type PreferredStartMode = (typeof PREFERRED_START_MODES)[number];
+
 export interface Subject extends NamedEntity {}
 
 export interface ActivityTag extends NamedEntity {
@@ -109,6 +112,23 @@ export type TimeConstraint =
       maxHours: number;
     }
   | {
+      type: 'teacherMinHoursDaily';
+      weight: number;
+      active: boolean;
+      /** When omitted, applies to all teachers. */
+      teacherId?: Id;
+      minHours: number;
+      allowEmptyDays: boolean;
+    }
+  | {
+      type: 'studentsMinHoursDaily';
+      weight: number;
+      active: boolean;
+      studentsSetId?: Id;
+      minHours: number;
+      allowEmptyDays: boolean;
+    }
+  | {
       type: 'teacherMaxGapsPerWeek';
       weight: number;
       active: boolean;
@@ -138,6 +158,15 @@ export type TimeConstraint =
       dayId: Id;
       hourId: Id;
       permanentlyLocked?: boolean;
+    }
+  | {
+      type: 'studentsPreferredStartingHour';
+      weight: number;
+      active: boolean;
+      /** When omitted, applies to all students sets. */
+      studentsSetId?: Id;
+      hourId: Id;
+      mode: PreferredStartMode;
     };
 
 export type SpaceConstraint =

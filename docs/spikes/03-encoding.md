@@ -1,7 +1,7 @@
 # Spike 3 — CP-SAT timetable encoding
 
 Date: 2026-08-24  
-Script: `spikes/encoding/encode-and-solve.mjs`
+Script (removed): formerly `spikes/encoding/encode-and-solve.mjs`
 
 ## Encoding
 

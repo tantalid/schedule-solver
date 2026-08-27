@@ -55,6 +55,22 @@ const timeConstraintSchema = z.discriminatedUnion('type', [
     maxHours: z.number().int().nonnegative(),
   }),
   z.object({
+    type: z.literal('teacherMinHoursDaily'),
+    weight: z.number(),
+    active: z.boolean(),
+    teacherId: z.string().optional(),
+    minHours: z.number().int().nonnegative(),
+    allowEmptyDays: z.boolean(),
+  }),
+  z.object({
+    type: z.literal('studentsMinHoursDaily'),
+    weight: z.number(),
+    active: z.boolean(),
+    studentsSetId: z.string().optional(),
+    minHours: z.number().int().nonnegative(),
+    allowEmptyDays: z.boolean(),
+  }),
+  z.object({
     type: z.literal('teacherMaxGapsPerWeek'),
     weight: z.number(),
     active: z.boolean(),
@@ -84,6 +100,14 @@ const timeConstraintSchema = z.discriminatedUnion('type', [
     dayId: z.string().min(1),
     hourId: z.string().min(1),
     permanentlyLocked: z.boolean().optional(),
+  }),
+  z.object({
+    type: z.literal('studentsPreferredStartingHour'),
+    weight: z.number(),
+    active: z.boolean(),
+    studentsSetId: z.string().optional(),
+    hourId: z.string().min(1),
+    mode: z.enum(['exactly', 'notBefore', 'notAfter']),
   }),
 ]);
 

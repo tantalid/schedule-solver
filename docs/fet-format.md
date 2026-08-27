@@ -100,6 +100,8 @@ Weight is always `Weight_Percentage` (0–100). `100` = hard. Soft weights map t
 | `ConstraintRoomNotAvailableTimes` | Room unavailable |
 | `ConstraintTeacherMaxHoursDaily` / `ConstraintTeachersMaxHoursDaily` | Max hours/day |
 | `ConstraintStudentsSetMaxHoursDaily` / `ConstraintStudentsMaxHoursDaily` | Max hours/day |
+| `ConstraintTeacherMinHoursDaily` / `ConstraintTeachersMinHoursDaily` | Min hours/day, with optional empty days |
+| `ConstraintStudentsSetMinHoursDaily` / `ConstraintStudentsMinHoursDaily` | Min hours/day, with optional empty days |
 | `ConstraintTeacherMaxGapsPerWeek` / `ConstraintTeachersMaxGapsPerWeek` | Soft/hard gaps |
 | `ConstraintStudentsSetMaxGapsPerDay` / `ConstraintStudentsMaxGapsPerDay` | Gaps |
 | `ConstraintMinDaysBetweenActivities` | Spread split activities across days |
@@ -165,6 +167,8 @@ Weight is always `Weight_Percentage` (0–100). `100` = hard. Soft weights map t
 All other `Constraint*` tags found in `test-all-constraints-official.fet` (~180 types) MUST be reported as **unsupported** during import (warning list with tag name + count), not silently dropped without notice. Import still succeeds for the supported subset.
 
 Notable deferred families: consecutive/ordered/grouped activities, same starting time, building changes, activity-tag hour limits, mornings-afternoons / terms / exams modes.
+
+Field-level gaps vs FET (imported but incomplete, app-only types, unsupported families): [constraint-fet-gaps.md](./constraint-fet-gaps.md).
 
 ## Parser notes
 

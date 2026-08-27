@@ -1,14 +1,10 @@
 # Dependencies
 node_modules
-spikes/*/node_modules
 
 # Build
 dist
 dist-ssr
 *.local
-
-# Spike temp
-spikes/fet-format/tmp
 
 # Logs / editor
 logs

@@ -1,9 +1,0 @@
-{
-  "name": "wasm-payload",
-  "version": "1.0.0",
-  "private": true,
-  "type": "module",
-  "dependencies": {
-    "or-tools-wasm": "0.9.1"
-  }
-}

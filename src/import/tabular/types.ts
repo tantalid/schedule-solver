@@ -4,6 +4,8 @@ export interface ColumnMapping {
   teacher: string | number;
   students: string | number;
   duration?: string | number;
+  /** Weekly repeat count (HoursPerWeek); expands into multiple activities */
+  count?: string | number;
   activityId?: string | number;
   room?: string | number;
 }

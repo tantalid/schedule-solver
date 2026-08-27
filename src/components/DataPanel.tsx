@@ -1,140 +1,353 @@
-import type { ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { flattenStudentSets } from '@/domain/schema';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { ActivityFormDialog } from '@/components/data/ActivityFormDialog';
+import {
+  SpreadsheetTable,
+  type SpreadsheetColumn,
+} from '@/components/data/SpreadsheetTable';
+import { findActivityGroupByGridRow } from '@/domain/activityForm';
+import {
+  activitiesFromGridRows,
+  activityGridToRows,
+  getFlatClassNames,
+  getFlatClassOptions,
+  gridRowsFromActivities,
+  namedListToRows,
+  roomsToRows,
+  rowsToActivityGrid,
+  rowsToNamedList,
+  rowsToRoomRecords,
+  syncClassesFromFlatList,
+  syncNamedListStable,
+  syncRoomsFromGrid,
+  teachersToRows,
+} from '@/domain/crud';
+import type { Activity, Project } from '@/domain/types';
 import { useProjectStore } from '@/store/projectStore';
+import { saveProject } from '@/storage/repo';
+
+type EntityTab =
+  | 'days'
+  | 'hours'
+  | 'subjects'
+  | 'teachers'
+  | 'classes'
+  | 'rooms'
+  | 'activities';
 
 export function DataPanel() {
   const { t } = useTranslation();
   const project = useProjectStore((s) => s.project);
-  const selectedActivityId = useProjectStore((s) => s.selectedActivityId);
-  const setSelectedActivityId = useProjectStore((s) => s.setSelectedActivityId);
+  const updateProject = useProjectStore((s) => s.updateProject);
+  const [tab, setTab] = useState<EntityTab>('activities');
+  const [filter, setFilter] = useState('');
+  const [selectedRows, setSelectedRows] = useState(new Set<number>());
+  const [activityDialog, setActivityDialog] = useState<
+    | { mode: 'add' }
+    | { mode: 'edit'; siblings: Activity[] }
+    | null
+  >(null);
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    setSelectedRows(new Set());
+    setFilter('');
+    setActivityDialog(null);
+  }, [tab]);
+
+  useEffect(() => {
+    return () => {
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+    };
+  }, []);
+
+  const scheduleSave = (next: Project) => {
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => {
+      void saveProject(next);
+    }, 400);
+  };
+
+  const apply = (updater: (p: Project) => Project) => {
+    const current = useProjectStore.getState().project;
+    if (!current) return;
+    const next = updater(current);
+    updateProject(() => next);
+    scheduleSave({
+      ...next,
+      meta: { ...next.meta, updatedAt: new Date().toISOString() },
+    });
+  };
+
+  const nameColumns = useMemo<SpreadsheetColumn[]>(
+    () => [{ id: 'name', header: t('data.name') }],
+    [t],
+  );
+
+  const teacherColumns = useMemo<SpreadsheetColumn[]>(
+    () => [
+      { id: 'name', header: t('data.name') },
+      {
+        id: 'hours',
+        header: t('data.teacherHours'),
+        width: '7rem',
+        readOnly: true,
+        sortable: true,
+      },
+    ],
+    [t],
+  );
+
+  const roomColumns = useMemo<SpreadsheetColumn[]>(
+    () => [
+      { id: 'name', header: t('data.name') },
+      { id: 'capacity', header: t('data.capacity'), width: '8rem' },
+    ],
+    [t],
+  );
+
+  const activityColumns = useMemo<SpreadsheetColumn[]>(() => {
+    if (!project) return [];
+    const classOpts = getFlatClassOptions(project);
+    return [
+      {
+        id: 'subject',
+        header: t('data.subject'),
+        kind: 'select',
+        sortable: true,
+        options: project.subjects.map((s) => ({
+          value: s.id,
+          label: s.name,
+        })),
+      },
+      {
+        id: 'teacher',
+        header: t('data.teacher'),
+        kind: 'select',
+        sortable: true,
+        options: project.teachers.map((x) => ({
+          value: x.id,
+          label: x.name,
+        })),
+      },
+      {
+        id: 'class',
+        header: t('data.class'),
+        kind: 'select',
+        sortable: true,
+        options: classOpts.map((c) => ({ value: c.id, label: c.name })),
+      },
+      {
+        id: 'duration',
+        header: t('data.duration'),
+        width: '6rem',
+        sortable: true,
+      },
+      {
+        id: 'count',
+        header: t('data.count'),
+        width: '5rem',
+        sortable: true,
+      },
+      {
+        id: 'active',
+        header: t('data.active'),
+        kind: 'select',
+        width: '6rem',
+        options: [
+          { value: 'yes', label: t('data.yes') },
+          { value: 'no', label: t('data.no') },
+        ],
+      },
+    ];
+  }, [t, project]);
 
   if (!project) return null;
 
-  const studentSets = flattenStudentSets(project.students);
-  const subjectName = (id: string) =>
-    project.subjects.find((s) => s.id === id)?.name ?? id;
+  const tabs: { id: EntityTab; label: string }[] = [
+    { id: 'days', label: t('data.days') },
+    { id: 'hours', label: t('data.hours') },
+    { id: 'subjects', label: t('data.subjects') },
+    { id: 'teachers', label: t('data.teachers') },
+    { id: 'classes', label: t('data.classes') },
+    { id: 'rooms', label: t('data.rooms') },
+    { id: 'activities', label: t('data.activities') },
+  ];
+
+  const activityGrid = gridRowsFromActivities(project);
+
+  const currentRows: string[][] = (() => {
+    switch (tab) {
+      case 'days':
+        return namedListToRows(project.days.map((d) => d.name));
+      case 'hours':
+        return namedListToRows(project.hours.map((h) => h.name));
+      case 'subjects':
+        return namedListToRows(project.subjects.map((s) => s.name));
+      case 'teachers':
+        return teachersToRows(project);
+      case 'classes':
+        return namedListToRows(getFlatClassNames(project));
+      case 'rooms':
+        return roomsToRows(project.rooms);
+      case 'activities':
+        return activityGridToRows(activityGrid);
+    }
+  })();
+
+  const onChangeRows = (rows: string[][]) => {
+    setSelectedRows(new Set());
+    apply((p) => {
+      switch (tab) {
+        case 'days':
+          return syncNamedListStable(p, 'days', rowsToNamedList(rows));
+        case 'hours':
+          return syncNamedListStable(p, 'hours', rowsToNamedList(rows));
+        case 'subjects':
+          return syncNamedListStable(p, 'subjects', rowsToNamedList(rows));
+        case 'teachers':
+          return syncNamedListStable(p, 'teachers', rowsToNamedList(rows));
+        case 'classes':
+          return syncClassesFromFlatList(p, rowsToNamedList(rows));
+        case 'rooms':
+          return syncRoomsFromGrid(p, rowsToRoomRecords(rows));
+        case 'activities':
+          return activitiesFromGridRows(p, rowsToActivityGrid(rows));
+      }
+    });
+  };
+
+  const deleteSelected = () => {
+    if (selectedRows.size === 0) return;
+    const next = currentRows.filter((_, i) => !selectedRows.has(i));
+    setSelectedRows(new Set());
+    onChangeRows(next);
+  };
+
+  const openActivityEdit = () => {
+    if (selectedRows.size !== 1) return;
+    const index = [...selectedRows][0]!;
+    const row = activityGrid[index];
+    if (!row) return;
+    const siblings = findActivityGroupByGridRow(project, row);
+    if (siblings.length === 0) return;
+    setActivityDialog({ mode: 'edit', siblings });
+  };
+
+  const missingRefsHint =
+    tab === 'activities' &&
+    (project.subjects.length === 0 ||
+      getFlatClassOptions(project).length === 0);
+
+  const columns =
+    tab === 'rooms'
+      ? roomColumns
+      : tab === 'activities'
+        ? activityColumns
+        : tab === 'teachers'
+          ? teacherColumns
+          : nameColumns;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
-      <Section title={t('data.teachers')}>
-        <SimpleTable
-          headers={[t('data.name')]}
-          rows={project.teachers.map((x) => [x.name])}
-        />
-      </Section>
-      <Section title={t('data.students')}>
-        <SimpleTable
-          headers={[t('data.name'), 'Kind']}
-          rows={studentSets.map((x) => [x.name, x.kind])}
-        />
-      </Section>
-      <Section title={t('data.rooms')}>
-        <SimpleTable
-          headers={[t('data.name'), 'Capacity']}
-          rows={project.rooms.map((x) => [
-            x.name,
-            x.capacity != null ? String(x.capacity) : '',
-          ])}
-        />
-      </Section>
-      <Section title={t('data.activities')}>
-        <div className="overflow-auto max-h-80 rounded-lg border border-slate-800">
-          <table className="w-full text-sm">
-            <thead className="bg-slate-900 text-slate-300 sticky top-0">
-              <tr>
-                <th className="px-3 py-2 text-left">{t('data.select')}</th>
-                <th className="px-3 py-2 text-left">{t('data.subject')}</th>
-                <th className="px-3 py-2 text-left">{t('data.duration')}</th>
-                <th className="px-3 py-2 text-left">{t('data.active')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {project.activities.map((a) => (
-                <tr
-                  key={a.id}
-                  className={
-                    selectedActivityId === a.id
-                      ? 'bg-sky-950/50'
-                      : 'odd:bg-slate-900/40'
-                  }
-                >
-                  <td className="px-3 py-1.5">
-                    <button
-                      type="button"
-                      className="text-sky-400 hover:text-sky-300 text-xs"
-                      onClick={() =>
-                        setSelectedActivityId(
-                          selectedActivityId === a.id ? null : a.id,
-                        )
-                      }
-                    >
-                      {selectedActivityId === a.id ? '✓' : t('data.select')}
-                    </button>
-                  </td>
-                  <td className="px-3 py-1.5">{subjectName(a.subjectId)}</td>
-                  <td className="px-3 py-1.5">{a.duration}</td>
-                  <td className="px-3 py-1.5">{a.active ? 'yes' : 'no'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Section>
-    </div>
-  );
-}
-
-function Section({
-  title,
-  children,
-}: {
-  title: string;
-  children: ReactNode;
-}) {
-  return (
-    <section className="space-y-2">
-      <h2 className="text-sm font-medium text-slate-200">{title}</h2>
-      {children}
-    </section>
-  );
-}
-
-function SimpleTable({
-  headers,
-  rows,
-}: {
-  headers: string[];
-  rows: string[][];
-}) {
-  const { t } = useTranslation();
-  if (rows.length === 0) {
-    return <p className="text-sm text-slate-500">{t('common.none')}</p>;
-  }
-  return (
-    <div className="overflow-auto max-h-64 rounded-lg border border-slate-800">
-      <table className="w-full text-sm">
-        <thead className="bg-slate-900 text-slate-300 sticky top-0">
-          <tr>
-            {headers.map((h) => (
-              <th key={h} className="px-3 py-2 text-left font-medium">
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row, i) => (
-            <tr key={i} className="odd:bg-slate-900/40">
-              {row.map((cell, j) => (
-                <td key={j} className="px-3 py-1.5 text-slate-200">
-                  {cell}
-                </td>
-              ))}
-            </tr>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-2 justify-between">
+        <nav className="flex flex-wrap gap-1">
+          {tabs.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`px-3 py-1.5 text-sm rounded-md transition-colors ${
+                tab === item.id
+                  ? 'bg-slate-800 text-sky-300'
+                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+              }`}
+              onClick={() => setTab(item.id)}
+            >
+              {item.label}
+            </button>
           ))}
-        </tbody>
-      </table>
+        </nav>
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            type="search"
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+            placeholder={t('data.filter')}
+            className="rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-slate-200 placeholder:text-slate-600 w-44"
+          />
+          {tab === 'activities' && (
+            <>
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={() => setActivityDialog({ mode: 'add' })}
+                disabled={missingRefsHint}
+              >
+                <Plus className="size-4" />
+                {t('data.activityAdd')}
+              </button>
+              <button
+                type="button"
+                className="btn-ghost"
+                disabled={selectedRows.size !== 1}
+                onClick={openActivityEdit}
+                title={t('data.activityEdit')}
+              >
+                <Pencil className="size-4" />
+                {t('data.activityEdit')}
+              </button>
+            </>
+          )}
+          <button
+            type="button"
+            className="btn-ghost"
+            disabled={selectedRows.size === 0}
+            onClick={deleteSelected}
+            title={t('data.deleteSelected')}
+          >
+            <Trash2 className="size-4" />
+            {t('data.deleteSelected')}
+          </button>
+        </div>
+      </div>
+
+      <p className="text-xs text-slate-500">
+        {tab === 'activities'
+          ? t('data.activitiesHint')
+          : tab === 'teachers'
+            ? t('data.teachersHint')
+            : t('data.spreadsheetHint')}
+      </p>
+      {missingRefsHint && (
+        <p className="text-xs text-amber-300/90">{t('data.fillEntitiesFirst')}</p>
+      )}
+
+      <SpreadsheetTable
+        key={tab}
+        columns={columns}
+        rows={currentRows}
+        onChange={onChangeRows}
+        filter={filter}
+        selectedRows={selectedRows}
+        onSelectedRowsChange={setSelectedRows}
+      />
+
+      {activityDialog?.mode === 'add' && (
+        <ActivityFormDialog
+          project={project}
+          onClose={() => setActivityDialog(null)}
+          onApply={(next) => apply(() => next)}
+        />
+      )}
+      {activityDialog?.mode === 'edit' && (
+        <ActivityFormDialog
+          project={project}
+          editSiblings={activityDialog.siblings}
+          onClose={() => setActivityDialog(null)}
+          onApply={(next) => apply(() => next)}
+        />
+      )}
     </div>
   );
 }

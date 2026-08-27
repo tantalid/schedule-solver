@@ -1,6 +1,18 @@
 import { useTranslation } from 'react-i18next';
-import { FolderOpen, Save, FilePlus2, Download, Sparkles } from 'lucide-react';
+import { FilePlus2, Save, Sparkles, Upload, Download } from 'lucide-react';
 import { useProjectStore } from '@/store/projectStore';
+import { DropdownMenu } from '@/components/DropdownMenu';
+import {
+  exportProjectJson,
+  exportTimetableCsv,
+  exportTimetableHtml,
+  exportTimetablePrint,
+  exportTimetableXlsx,
+  importCsvFile,
+  importFetFile,
+  importProjectJson,
+  importXlsxFile,
+} from '@/io/importExportActions';
 
 interface HeaderProps {
   onLanguageToggle: () => void;
@@ -12,9 +24,28 @@ export function Header({ onLanguageToggle, language }: HeaderProps) {
   const project = useProjectStore((s) => s.project);
   const newProject = useProjectStore((s) => s.newProject);
   const save = useProjectStore((s) => s.save);
-  const downloadFile = useProjectStore((s) => s.downloadFile);
-  const openFile = useProjectStore((s) => s.openFile);
   const loadSample = useProjectStore((s) => s.loadSample);
+  const setProject = useProjectStore((s) => s.setProject);
+  const clearDiagnostics = useProjectStore((s) => s.clearDiagnostics);
+  const addDiagnostics = useProjectStore((s) => s.addDiagnostics);
+
+  const applyImport = async (
+    run: () => ReturnType<typeof importFetFile>,
+  ) => {
+    try {
+      const outcome = await run();
+      clearDiagnostics();
+      setProject(outcome.project);
+      addDiagnostics(outcome.diagnostics);
+    } catch (err) {
+      addDiagnostics([
+        {
+          level: 'error',
+          message: err instanceof Error ? err.message : String(err),
+        },
+      ]);
+    }
+  };
 
   return (
     <header className="border-b border-slate-800 bg-slate-950/80 backdrop-blur sticky top-0 z-20">
@@ -36,28 +67,91 @@ export function Header({ onLanguageToggle, language }: HeaderProps) {
             <FilePlus2 className="size-4" />
             {t('header.new')}
           </button>
-          <label className="btn-ghost cursor-pointer">
-            <FolderOpen className="size-4" />
-            {t('header.open')}
-            <input
-              type="file"
-              accept=".json,.stt.json,application/json"
-              className="hidden"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) void openFile(file);
-                e.target.value = '';
-              }}
-            />
-          </label>
+
+          <DropdownMenu
+            label={t('header.import')}
+            icon={<Upload className="size-4" />}
+            items={[
+              {
+                id: 'project',
+                label: t('import.project'),
+                accept: '.json,.stt.json,application/json',
+                onFile: (file) => applyImport(() => importProjectJson(file)),
+              },
+              {
+                id: 'fet',
+                label: t('import.fet'),
+                accept: '.fet,text/xml,application/xml',
+                onFile: (file) => applyImport(() => importFetFile(file)),
+              },
+              {
+                id: 'csv',
+                label: t('import.csv'),
+                accept: '.csv,text/csv',
+                onFile: (file) => applyImport(() => importCsvFile(file)),
+              },
+              {
+                id: 'xlsx',
+                label: t('import.xlsx'),
+                accept:
+                  '.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                onFile: (file) => applyImport(() => importXlsxFile(file)),
+              },
+            ]}
+          />
+
           <button type="button" className="btn-ghost" onClick={() => void save()}>
             <Save className="size-4" />
             {t('header.save')}
           </button>
-          <button type="button" className="btn-ghost" onClick={downloadFile}>
-            <Download className="size-4" />
-            {t('header.download')}
-          </button>
+
+          <DropdownMenu
+            label={t('header.export')}
+            icon={<Download className="size-4" />}
+            items={[
+              {
+                id: 'project',
+                label: t('export.project'),
+                disabled: !project,
+                onSelect: () => {
+                  if (project) exportProjectJson(project);
+                },
+              },
+              {
+                id: 'csv',
+                label: t('export.csv'),
+                disabled: !project,
+                onSelect: () => {
+                  if (project) exportTimetableCsv(project);
+                },
+              },
+              {
+                id: 'xlsx',
+                label: t('export.xlsx'),
+                disabled: !project,
+                onSelect: () => {
+                  if (project) void exportTimetableXlsx(project);
+                },
+              },
+              {
+                id: 'html',
+                label: t('export.html'),
+                disabled: !project,
+                onSelect: () => {
+                  if (project) exportTimetableHtml(project);
+                },
+              },
+              {
+                id: 'print',
+                label: t('export.print'),
+                disabled: !project,
+                onSelect: () => {
+                  if (project) exportTimetablePrint(project);
+                },
+              },
+            ]}
+          />
+
           <button
             type="button"
             className="btn-ghost"

@@ -17,7 +17,7 @@ Environment measured: Node.js 24 (browser payload sizes from package files)
 
 ## Cold start (Node)
 
-Script: `spikes/wasm-payload/bench-cold-start.mjs`
+Script (removed): formerly `spikes/wasm-payload/bench-cold-start.mjs`
 
 | Step | Time |
 | --- | --- |
@@ -37,6 +37,8 @@ Script: `spikes/wasm-payload/bench-cold-start.mjs`
 ## Packaging note
 
 `runtime_loader.js` embeds `new URL(..., import.meta.url)` for **all** solvers. Vite therefore emits every `.wasm` unless filtered. The app uses a Vite `generateBundle` plugin (`ortools-cpsat-only`) to drop non–CP-SAT assets from `dist/`.
+
+**Dev server:** always set `optimizeDeps.exclude: ['or-tools-wasm']` (and `include: ['protobufjs']`). If Vite prebundles the package, runtime URLs break as `/node_modules/.vite/wasm/cp_sat_runtime.js` (404). After changing this, delete `node_modules/.vite` and restart `npm run dev`.
 
 ## Recommendations for the app
 

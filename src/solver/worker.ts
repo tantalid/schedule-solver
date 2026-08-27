@@ -1,5 +1,6 @@
 /// <reference lib="webworker" />
 import type { Assignment } from '@/domain/types';
+import { applyHoursAndGaps } from './applyHoursGaps';
 import type { EncodingPlan } from './encode';
 import type { SolveOptions, SolveResult, WorkerInMessage, WorkerOutMessage } from './types';
 
@@ -54,22 +55,24 @@ async function solvePlan(
     if (lits.length > 1) model.addAtMostOne(lits);
   }
 
-  if (!options.preferFeasibleFirst && plan.softPenalties.length > 0) {
-    const terms = plan.softPenalties
-      .map((p) => {
-        const v = varByKey.get(p.startKey);
-        return v ? { v, w: Math.max(1, Math.round(p.weight)) } : null;
-      })
-      .filter((x): x is { v: NonNullable<typeof x>['v']; w: number } => x != null);
+  const hoursGapsObj = applyHoursAndGaps(model, varByKey, plan);
 
-    if (terms.length > 0) {
-      let obj = terms[0]!.v.times(terms[0]!.w);
-      for (let i = 1; i < terms.length; i++) {
-        obj = obj.plus(terms[i]!.v.times(terms[i]!.w));
-      }
-      model.minimize(obj);
-    }
+  const penaltyTerms =
+    !options.preferFeasibleFirst && plan.softPenalties.length > 0
+      ? plan.softPenalties
+          .map((p) => {
+            const v = varByKey.get(p.startKey);
+            return v ? { v, w: Math.max(1, Math.round(p.weight)) } : null;
+          })
+          .filter((x): x is { v: NonNullable<typeof x>['v']; w: number } => x != null)
+      : [];
+
+  let objective = hoursGapsObj;
+  for (const term of penaltyTerms) {
+    const piece = term.v.times(term.w);
+    objective = objective ? objective.plus(piece) : piece;
   }
+  if (objective) model.minimize(objective);
 
   if (abortedRequestId === requestId) {
     return { ok: false, status: 'ABORTED', assignments: [], message: 'Aborted' };

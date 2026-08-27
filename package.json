@@ -11,6 +11,8 @@
     "test:watch": "vitest",
     "lint": "eslint .",
     "format": "prettier --write .",
+    "convert:nush": "node scripts/convert-nush-xlsx.mjs",
+    "fixtures:excel": "node scripts/write-excel-example.mjs",
     "postinstall": "node -e \"const fs=require('fs');const src='node_modules/coi-serviceworker/coi-serviceworker.js';const dest='public/coi-serviceworker.js';if(fs.existsSync(src)){fs.copyFileSync(src,dest);console.log('Copied coi-serviceworker.js to public/');}else{console.warn('coi-serviceworker not found; skip copy');}\""
   },
   "dependencies": {

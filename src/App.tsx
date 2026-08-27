@@ -5,12 +5,10 @@ import { Header } from '@/components/Header';
 import { DataPanel } from '@/components/DataPanel';
 import { ConstraintsPanel } from '@/components/ConstraintsPanel';
 import { TimetablePanel } from '@/components/TimetablePanel';
-import { ImportExportPanel } from '@/components/ImportExportPanel';
-import { SolvePanel } from '@/components/SolvePanel';
 import { useProjectStore } from '@/store/projectStore';
 import i18n from '@/i18n';
 
-type TabId = 'data' | 'constraints' | 'timetable' | 'importExport' | 'solve';
+type TabId = 'data' | 'constraints' | 'timetable';
 
 export default function App() {
   const { t } = useTranslation();
@@ -35,8 +33,6 @@ export default function App() {
     { id: 'data', label: t('tabs.data') },
     { id: 'constraints', label: t('tabs.constraints') },
     { id: 'timetable', label: t('tabs.timetable') },
-    { id: 'importExport', label: t('tabs.importExport') },
-    { id: 'solve', label: t('tabs.solve') },
   ];
 
   return (
@@ -69,8 +65,6 @@ export default function App() {
         {tab === 'data' && <DataPanel />}
         {tab === 'constraints' && <ConstraintsPanel />}
         {tab === 'timetable' && <TimetablePanel />}
-        {tab === 'importExport' && <ImportExportPanel />}
-        {tab === 'solve' && <SolvePanel />}
       </div>
     </div>
   );

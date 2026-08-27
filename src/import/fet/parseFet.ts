@@ -462,6 +462,36 @@ export function parseFet(xml: string): FetImportResult {
           });
           break;
         }
+        case 'ConstraintTeacherMinHoursDaily':
+        case 'ConstraintTeachersMinHoursDaily': {
+          const teacherName = text(n.Teacher);
+          timeConstraints.push({
+            type: 'teacherMinHoursDaily',
+            weight,
+            active,
+            teacherId: teacherName
+              ? teacherByName.get(teacherName)?.id
+              : undefined,
+            minHours: num(n.Minimum_Hours_Daily, 0),
+            allowEmptyDays: bool(n.Allow_Empty_Days, false),
+          });
+          break;
+        }
+        case 'ConstraintStudentsSetMinHoursDaily':
+        case 'ConstraintStudentsMinHoursDaily': {
+          const setName = text(n.Students);
+          timeConstraints.push({
+            type: 'studentsMinHoursDaily',
+            weight,
+            active,
+            studentsSetId: setName
+              ? studentSetByName.get(setName)
+              : undefined,
+            minHours: num(n.Minimum_Hours_Daily, 0),
+            allowEmptyDays: bool(n.Allow_Empty_Days, false),
+          });
+          break;
+        }
         case 'ConstraintTeacherMaxGapsPerWeek':
         case 'ConstraintTeachersMaxGapsPerWeek': {
           const teacherName = text(n.Teacher);

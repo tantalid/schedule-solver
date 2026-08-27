@@ -17,6 +17,18 @@ npm run build
 npm run preview
 ```
 
+See [docs/excel-format.md](docs/excel-format.md) for Excel/CSV layout.
+
+Examples:
+
+- `fixtures/excel/activities.example.xlsx` — small demo workbook
+- `imports/nush-5-9.stt.xlsx` — converted НУШ 5–9 template (from `imports/school_timetable_nush_template_v2 (1).xlsx`)
+
+```bash
+npm run convert:nush -- "imports/school_timetable_nush_template_v2 (1).xlsx" "imports/nush-5-9.stt.xlsx"
+npm run fixtures:excel
+```
+
 ## Spec-driven development
 
 This repo uses [OpenSpec](https://openspec.dev/). Specs: `openspec/specs/`. Cursor commands: `/opsx-propose`, `/opsx-apply`, `/opsx-archive`.
